@@ -4,7 +4,12 @@ require 'conexion.php';
 
 // Verificar si el token está en la URL
 if (isset($_GET['token'])) {
-    $token = $_GET['token'];
+    $token = trim($_GET['token']);
+
+    if ($token === '') {
+        echo "<script>alert('Token inválido.');</script>";
+        exit();
+    }
 
     // Verificar el token en la tabla password_resets
     $stmt = $conn->prepare("SELECT email, created_at FROM password_resets WHERE token = ?");
@@ -20,9 +25,9 @@ if (isset($_GET['token'])) {
         // Verificar si el token ha expirado (1 hora de expiración)
         $created_at = new DateTime($created_at);
         $current_time = new DateTime();
-        $interval = $created_at->diff($current_time);
-        
-        if ($interval->h < 1) {  // Verificar si la diferencia es menor a 1 hora
+        $elapsed_seconds = $current_time->getTimestamp() - $created_at->getTimestamp();
+
+        if ($elapsed_seconds < 3600) {  // Verificar si la diferencia es menor a 1 hora
             // Si es un POST, procesamos la actualización de la contraseña
             if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 if ($_POST['new_password'] === $_POST['confirm_password']) {
@@ -46,6 +51,7 @@ if (isset($_GET['token'])) {
                             alert('Contraseña actualizada exitosamente. Ahora serás redirigido al login.');
                             window.location.href = 'index.php';
                           </script>";
+                    exit();
                 } else {
                     echo "<script>alert('Las contraseñas no coinciden. Por favor, intenta nuevamente.');</script>";
                 }
