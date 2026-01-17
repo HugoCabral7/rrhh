@@ -4,7 +4,12 @@ require 'conexion.php';
 
 // Verificar si el token está en la URL
 if (isset($_GET['token'])) {
-    $token = $_GET['token'];
+    $token = trim($_GET['token']);
+
+    if ($token === '') {
+        echo "<script>alert('Token inválido.');</script>";
+        exit();
+    }
 
     // Verificar el token en la tabla password_resets
     $stmt = $conn->prepare("SELECT email, created_at FROM password_resets WHERE token = ?");
@@ -46,6 +51,7 @@ if (isset($_GET['token'])) {
                             alert('Contraseña actualizada exitosamente. Ahora serás redirigido al login.');
                             window.location.href = 'index.php';
                           </script>";
+                    exit();
                 } else {
                     echo "<script>alert('Las contraseñas no coinciden. Por favor, intenta nuevamente.');</script>";
                 }
