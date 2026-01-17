@@ -20,9 +20,9 @@ if (isset($_GET['token'])) {
         // Verificar si el token ha expirado (1 hora de expiración)
         $created_at = new DateTime($created_at);
         $current_time = new DateTime();
-        $interval = $created_at->diff($current_time);
-        
-        if ($interval->h < 1) {  // Verificar si la diferencia es menor a 1 hora
+        $elapsed_seconds = $current_time->getTimestamp() - $created_at->getTimestamp();
+
+        if ($elapsed_seconds < 3600) {  // Verificar si la diferencia es menor a 1 hora
             // Si es un POST, procesamos la actualización de la contraseña
             if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 if ($_POST['new_password'] === $_POST['confirm_password']) {
